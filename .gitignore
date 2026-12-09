@@ -29,6 +29,6 @@ repo
 refer/
 .kotlin/
 .claude/
-mod/
+mods/
+logs/
 lib/
-gradle/
