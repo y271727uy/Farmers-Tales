@@ -46,6 +46,10 @@ object Config {
         .comment("Apply Forestry temperature tolerance to identified gene crops: normal climate baseline, 50% growth one tier outside tolerance, stopped two or more tiers outside")
         .define("geneCropTemperatureEffects", true)
 
+    private val geneCropGiantGrowthValue = builder
+        .comment("With Overweight Farming: once per cycle, a gene crop in a stand may burst the stand into a giant crop. Chance by expressed yield allele: average 1%, high 3%, higher 5%, highest 8%")
+        .define("geneCropGiantGrowth", true)
+
     private val foodExpiryEnabledValue = builder
         .comment("Whether edible items expire after their configured shelf life")
         .define("foodExpiryEnabled", false)
@@ -215,6 +219,8 @@ object Config {
         private set
     var geneCropTemperatureEffects: Boolean = true
         private set
+    var geneCropGiantGrowth: Boolean = true
+        private set
     var foodExpiryEnabled: Boolean = false
         private set
     var foodShelfLifeDays: Int = 7
@@ -306,6 +312,7 @@ object Config {
         sendActionBarFeedback = sendActionBarFeedbackValue.get()
         weatherAffectsCropGrowth = weatherAffectsCropGrowthValue.get()
         geneCropTemperatureEffects = geneCropTemperatureEffectsValue.get()
+        geneCropGiantGrowth = geneCropGiantGrowthValue.get()
         foodExpiryEnabled = foodExpiryEnabledValue.get()
         foodShelfLifeDays = foodShelfLifeDaysValue.get()
         foodExpiryStackWindowHours = foodExpiryStackWindowHoursValue.get()

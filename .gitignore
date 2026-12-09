@@ -30,3 +30,5 @@ refer/
 .kotlin/
 .claude/
 mod/
+lib/
+gradle/

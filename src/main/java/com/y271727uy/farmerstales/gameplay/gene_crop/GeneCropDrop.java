@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 /** The generation being popped by the current harvest. A plain drop has none. */
 public final class GeneCropDrop {
     private static final ThreadLocal<CompoundTag> GENERATION = new ThreadLocal<>();
+    /** The giant crop being broken: its block item drop keeps this seed unchanged. */
+    private static final ThreadLocal<ItemStack> PLANT = new ThreadLocal<>();
 
     private GeneCropDrop() {
     }
@@ -15,7 +17,15 @@ public final class GeneCropDrop {
         GENERATION.set(genome);
     }
 
+    public static void preparePlant(ItemStack seed) {
+        PLANT.set(seed);
+    }
+
     public static ItemStack apply(ItemStack stack) {
+        ItemStack plant = PLANT.get();
+        if (plant != null && !stack.isEmpty()) {
+            GiantCropGenes.tagBlockItem(stack, plant);
+        }
         CompoundTag genome = current();
         if (genome == null || stack.isEmpty() || !GeneCropGenome.isGeneSeed(stack) || GeneCropGenome.isIdentified(stack)) {
             return stack;
@@ -26,6 +36,7 @@ public final class GeneCropDrop {
 
     public static void clear() {
         GENERATION.remove();
+        PLANT.remove();
     }
 
     @Nullable

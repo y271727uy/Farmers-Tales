@@ -2,6 +2,10 @@ package com.y271727uy.farmerstales.gameplay.gene_crop.block.entity
 
 import com.y271727uy.farmerstales.gameplay.gene_crop.GeneCropGenome
 import com.y271727uy.farmerstales.gameplay.gene_crop.GeneCropEvents
+import com.y271727uy.farmerstales.gameplay.gene_crop.GeneCropGiant
+import com.y271727uy.farmerstales.gameplay.gene_crop.GiantCropGenes
+import com.y271727uy.farmerstales.integration.IntegrationManager
+import net.minecraft.world.level.block.LevelEvent
 import com.y271727uy.farmerstales.gameplay.gene_crop.CropTemperatureStatus
 import com.y271727uy.farmerstales.integration.forestry.genome.CropTemperature
 import com.y271727uy.farmerstales.config.Config
@@ -100,12 +104,50 @@ class CropStandBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: Block
         return true
     }
 
-    fun grow(amount: Int) {
-        if (level?.isClientSide != false || !canGrow()) return
-        if (amount <= 0 || temperatureStatus().growthMultiplier <= 0.0F) return
+    /** Returns false only when the crop burst the stand into a giant crop; this entity is then gone. */
+    fun grow(amount: Int): Boolean {
+        if (level?.isClientSide != false || !canGrow()) return true
+        if (amount <= 0 || temperatureStatus().growthMultiplier <= 0.0F) return true
         val crop = cropState.block as CropBlock
-        cropState = crop.getStateForAge((crop.getAge(cropState) + amount).coerceIn(0, crop.maxAge))
+        val oldAge = crop.getAge(cropState)
+        cropState = crop.getStateForAge((oldAge + amount).coerceIn(0, crop.maxAge))
         sync()
+        if (GeneCropGiant.crossesRollStage(crop, oldAge, crop.getAge(cropState)) && tryBurstIntoGiant()) return false
+        return true
+    }
+
+    /**
+     * Once per cycle the yield gene may make the crop outgrow its stand. The stand and its seed are
+     * consumed ("burst"); Overweight Farming then grows its giant crop in place by its own rules.
+     * If it declines (an obstacle nearby, no room), the stand is restored exactly as it was.
+     */
+    private fun tryBurstIntoGiant(): Boolean {
+        val serverLevel = level as? ServerLevel ?: return false
+        if (!Config.geneCropGiantGrowth) return false
+        val mother = breedingSeed() ?: return false
+        val chance = GeneCropGiant.chance(mother)
+        if (chance <= 0f || serverLevel.random.nextFloat() >= chance) return false
+        val crop = cropState
+        if (!IntegrationManager.supportsGiantCrop(serverLevel, crop.block)) return false
+
+        val pos = worldPosition
+        val standState = blockState
+        val snapshot = saveWithoutMetadata()
+        val plantedSeed = mother.copyWithCount(1)
+        // Empty first, so onRemove's uproot has nothing to return.
+        clearPlant()
+        serverLevel.setBlock(pos, crop, Block.UPDATE_CLIENTS)
+        if (IntegrationManager.growGiantCrop(serverLevel, pos, crop)) {
+            serverLevel.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(standState))
+            GiantCropGenes.store(serverLevel, pos, plantedSeed)
+            return true
+        }
+        serverLevel.setBlock(pos, standState, Block.UPDATE_ALL)
+        (serverLevel.getBlockEntity(pos) as? CropStandBlockEntity)?.let {
+            it.load(snapshot)
+            it.sync()
+        }
+        return false
     }
 
     fun growNaturally(level: ServerLevel, random: RandomSource) {
@@ -134,8 +176,7 @@ class CropStandBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: Block
             sameCrop(-1, -1) || sameCrop(-1, 1) || sameCrop(1, -1) || sameCrop(1, 1)) speed /= 2.0f
         val oldState = cropState
         if (ForgeHooks.onCropsGrowPre(level, worldPosition, oldState, random.nextInt((25.0f / speed).toInt() + 1) == 0)) {
-            grow(1)
-            ForgeHooks.onCropsGrowPost(level, worldPosition, oldState)
+            if (grow(1)) ForgeHooks.onCropsGrowPost(level, worldPosition, oldState)
         }
     }
 

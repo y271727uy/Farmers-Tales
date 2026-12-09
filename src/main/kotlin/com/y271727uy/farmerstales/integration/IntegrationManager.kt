@@ -6,9 +6,12 @@ import com.y271727uy.farmerstales.integration.jade.JadeIntegration
 import com.y271727uy.farmerstales.integration.forestry.ForestryIntegration
 import com.y271727uy.farmerstales.integration.jei.JeiIntegration
 import com.y271727uy.farmerstales.integration.kubejs.KubeJsIntegration
+import com.y271727uy.farmerstales.integration.overweightfarming.OverweightFarmingIntegration
 import com.y271727uy.farmerstales.integration.sereneseasons.SereneSeasonsIntegration
 import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraftforge.fml.ModList
 
@@ -29,6 +32,7 @@ object IntegrationManager {
     const val KUBEJS = "kubejs"
     const val CRAFTTWEAKER = "crafttweaker"
     const val FORESTRY = "forestry"
+    const val OVERWEIGHT_FARMING = "overweight_farming"
 
     fun init() {
         if (isLoaded(JADE)) {
@@ -70,6 +74,14 @@ object IntegrationManager {
 
     fun isFruitInSeason(level: Level, pos: BlockPos, state: BlockState): Boolean =
         !isSereneSeasonsLoaded() || SereneSeasonsIntegration.isFruitInSeason(level, pos, state)
+
+    /** Whether Overweight Farming has a giant form for [crop]; always false without the mod. */
+    fun supportsGiantCrop(level: ServerLevel, crop: Block): Boolean =
+        ModList.get().isLoaded(OVERWEIGHT_FARMING) && OverweightFarmingIntegration.supports(level, crop)
+
+    /** Grows Overweight Farming's giant crop from the [cropState] placed at [pos]; true when it grew. */
+    fun growGiantCrop(level: ServerLevel, pos: BlockPos, cropState: BlockState): Boolean =
+        ModList.get().isLoaded(OVERWEIGHT_FARMING) && OverweightFarmingIntegration.grow(level, pos, cropState)
 
     fun isSereneSeasonsLoaded(): Boolean {
         return ModList.get().isLoaded(SERENE_SEASONS)

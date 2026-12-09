@@ -1,4 +1,4 @@
-package com.y271727uy.farmerstales.gameplay.farmland_protection
+package com.y271727uy.farmerstales.gameplay.enchanted
 
 import com.y271727uy.farmerstales.FTMod
 import com.y271727uy.farmerstales.all.ModEnchantments

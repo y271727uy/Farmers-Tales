@@ -1,5 +1,8 @@
 package com.y271727uy.farmerstales.all.items
 
+import com.y271727uy.farmerstales.all.ModEnchantments
+import com.y271727uy.farmerstales.gameplay.enchanted.DestructiveNettingEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.EfficientNettingEnchantment
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceLocation
@@ -16,6 +19,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -45,7 +49,14 @@ class FishingNetItem(properties: Item.Properties) : Item(properties.durability(M
             HarvestKind.RIVER -> RIVER_ROE_TAG
             HarvestKind.LAVA -> LAVA_ROE_TAG
         }
-        val drop = if (serverLevel.random.nextBoolean()) {
+        val netting = EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.EFFICIENT_NETTING.get(), context.itemInHand)
+        val destructive = EnchantmentHelper.getItemEnchantmentLevel(
+            ModEnchantments.DESTRUCTIVE_NETTING.get(),
+            context.itemInHand,
+        ) > 0
+        val roeChance = BASE_ROE_CHANCE + netting * EfficientNettingEnchantment.ROE_CHANCE_PER_LEVEL +
+            if (destructive) DestructiveNettingEnchantment.ROE_CHANCE_BONUS else 0f
+        val drop = if (serverLevel.random.nextFloat() < roeChance) {
             rollRoeDrop(serverLevel, roeTag)
         } else {
             rollGarbageDrop(serverLevel)
@@ -59,7 +70,8 @@ class FishingNetItem(properties: Item.Properties) : Item(properties.durability(M
 
         val brokeKelpPlant = harvestKind == HarvestKind.SEA &&
             serverLevel.getBlockState(pos).`is`(Blocks.KELP_PLANT)
-        if (serverLevel.random.nextFloat() < harvestKind.breakChance) {
+        val breakChance = if (destructive) DestructiveNettingEnchantment.BREAK_CHANCE else harvestKind.breakChance
+        if (serverLevel.random.nextFloat() < breakChance) {
             serverLevel.destroyBlock(pos, false)
             if (brokeKelpPlant && serverLevel.random.nextFloat() < PUFFERFISH_SPAWN_CHANCE) {
                 spawnPufferfish(serverLevel, pos)
@@ -68,6 +80,8 @@ class FishingNetItem(properties: Item.Properties) : Item(properties.durability(M
 
         return InteractionResult.SUCCESS
     }
+
+    override fun getEnchantmentValue(): Int = 10
 
     override fun getDestroySpeed(stack: ItemStack, state: BlockState): Float = 1.0f
 
@@ -145,6 +159,7 @@ class FishingNetItem(properties: Item.Properties) : Item(properties.durability(M
     companion object {
         private const val MAX_DURABILITY = 92
         private const val HARVEST_COOLDOWN_TICKS = 50
+        private const val BASE_ROE_CHANCE = 0.5f
         private const val SEA_BREAK_CHANCE = 0.20f
         private const val RIVER_BREAK_CHANCE = 0.05f
         private const val LAVA_BREAK_CHANCE = 0.20f

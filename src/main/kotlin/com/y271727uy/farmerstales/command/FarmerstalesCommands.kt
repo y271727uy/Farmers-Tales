@@ -143,12 +143,12 @@ object FarmerstalesCommands {
                                 .then(
                                     Commands.argument("kind", StringArgumentType.word())
                                         .suggests { _, builder ->
-                                            SharedSuggestionProvider.suggest(listOf("moon", "rainbow", "popular", "stars", "all"), builder)
+                                            SharedSuggestionProvider.suggest(listOf("moon", "rainbow", "popular", "stars", "aurora", "all"), builder)
                                         }
                                         .executes { context ->
                                             val pos = BlockPosArgument.getLoadedBlockPos(context, "pos")
                                             val kind = StringArgumentType.getString(context, "kind")
-                                            if (kind !in setOf("moon", "rainbow", "popular", "stars", "all")) {
+                                            if (kind !in setOf("moon", "rainbow", "popular", "stars", "aurora", "all")) {
                                                 context.source.sendFailure(
                                                     Component.translatable("commands.${FTMod.MODID}.curated_crop.unknown", kind),
                                                 )

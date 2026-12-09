@@ -135,6 +135,16 @@ object GeneCropGenome {
         return allele.value() as? ToleranceType ?: ToleranceType.NONE
     }
 
+    /** Value of the expressed yield allele (Forestry's 0.025 to 0.4), or null without a valid one. */
+    @JvmStatic
+    fun yieldValue(stack: ItemStack): Float? {
+        val genome = genome(stack) ?: return null
+        if (!genome.contains(YIELD, Tag.TAG_COMPOUND.toInt())) return null
+        val id = ResourceLocation.tryParse(genome.getCompound(YIELD).getString(ACTIVE)) ?: return null
+        val allele = ForestryAlleles.REGISTRY.getAllele(id) as? IValueAllele<*> ?: return null
+        return (allele.value() as? Number)?.toFloat()
+    }
+
     @JvmStatic
     fun resistanceName(stack: ItemStack): Component? = traits(stack).getOrNull(3)?.active
 

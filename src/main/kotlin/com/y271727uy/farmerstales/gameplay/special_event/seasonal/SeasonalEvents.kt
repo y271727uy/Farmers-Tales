@@ -1,9 +1,7 @@
 package com.y271727uy.farmerstales.gameplay.special_event.seasonal
 
 import com.y271727uy.farmerstales.FTMod
-import com.y271727uy.farmerstales.gameplay.common.DayClock
 import com.y271727uy.farmerstales.gameplay.common.announce
-import com.y271727uy.farmerstales.gameplay.common.dayIndex
 import com.y271727uy.farmerstales.integration.IntegrationManager
 import com.y271727uy.farmerstales.integration.SeasonCalendarDate
 import com.y271727uy.farmerstales.integration.sereneseasons.SeasonSupport.SeasonWindow
@@ -42,11 +40,10 @@ object SeasonalEvents {
     fun isActive(level: ServerLevel, event: SeasonalEvent): Boolean =
         isActive(level, event, 0L)
 
-    /** The pack's crab trap settles production by one-based world day, including catch-up days. */
-    fun crabTrapMultiplier(level: ServerLevel, worldDay: Long): Int {
-        val offset = (worldDay - 1L - level.dayIndex) * DayClock.TICKS_PER_DAY
-        return if (isActive(level, SeasonalEvent.FISH_TIDE, offset)) 2 else 1
-    }
+    /** Catch multiplier for Crabber's Delight crab traps (see `CrabTrapFishTideMixin`). */
+    @JvmStatic
+    fun crabTrapMultiplier(level: ServerLevel): Int =
+        if (isActive(level, SeasonalEvent.FISH_TIDE)) 2 else 1
 
     private fun isActive(level: ServerLevel, event: SeasonalEvent, offset: Long): Boolean =
         calendarDay(level, offset)?.let { date -> eventDay(level, date, event) == date.day } ?: false

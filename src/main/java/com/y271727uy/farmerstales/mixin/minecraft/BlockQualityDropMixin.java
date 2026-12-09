@@ -2,6 +2,7 @@ package com.y271727uy.farmerstales.mixin.minecraft;
 
 import com.y271727uy.farmerstales.gameplay.gene_crop.GeneCropDrop;
 import com.y271727uy.farmerstales.gameplay.gene_crop.GeneCropEvents;
+import com.y271727uy.farmerstales.gameplay.gene_crop.GiantCropGenes;
 import com.y271727uy.farmerstales.gameplay.quality_crop.QualityDropProcessor;
 import com.y271727uy.farmerstales.gameplay.quality_crop.QualityHarvestContext;
 import com.y271727uy.farmerstales.gameplay.advancements.FarmersTalesAdvancements;
@@ -72,6 +73,8 @@ public abstract class BlockQualityDropMixin {
             if (generation != null) {
                 GeneCropDrop.prepare(generation);
             }
+        } else if (level instanceof ServerLevel serverLevel) {
+            GiantCropGenes.prepareDrops(serverLevel, pos, state);
         }
     }
 

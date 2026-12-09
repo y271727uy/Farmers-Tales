@@ -1,10 +1,15 @@
 package com.y271727uy.farmerstales.all
 
 import com.y271727uy.farmerstales.FTMod
-import net.minecraft.world.entity.EquipmentSlot
+import com.y271727uy.farmerstales.gameplay.enchanted.CurseOfTheSeaEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.DestructiveNettingEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.EfficientNettingEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.FarmlandProtectionEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.FishKingCatcherEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.FishingPaceEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.FocusedFishingEnchantment
+import com.y271727uy.farmerstales.gameplay.enchanted.ThornWalkerEnchantment
 import net.minecraft.world.item.enchantment.Enchantment
-import net.minecraft.world.item.enchantment.EnchantmentCategory
-import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraftforge.eventbus.api.IEventBus
 import net.minecraftforge.registries.DeferredRegister
 import net.minecraftforge.registries.ForgeRegistries
@@ -16,6 +21,18 @@ object ModEnchantments {
     @JvmField
     val FARMLAND_PROTECTION: RegistryObject<Enchantment> =
         enchantments.register("farmland_protection") { FarmlandProtectionEnchantment() }
+
+    @JvmField
+    val THORN_WALKER: RegistryObject<Enchantment> =
+        enchantments.register("thorn_walker") { ThornWalkerEnchantment() }
+
+    @JvmField
+    val EFFICIENT_NETTING: RegistryObject<Enchantment> =
+        enchantments.register("efficient_netting") { EfficientNettingEnchantment() }
+
+    @JvmField
+    val DESTRUCTIVE_NETTING: RegistryObject<Enchantment> =
+        enchantments.register("destructive_netting") { DestructiveNettingEnchantment() }
 
     @JvmField
     val FISHING_FRENZY: RegistryObject<Enchantment> =
@@ -40,72 +57,4 @@ object ModEnchantments {
     fun register(bus: IEventBus) {
         enchantments.register(bus)
     }
-}
-
-private class CurseOfTheSeaEnchantment : Enchantment(
-    Rarity.RARE,
-    EnchantmentCategory.FISHING_ROD,
-    arrayOf(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND),
-) {
-    override fun getMaxLevel(): Int = 3
-
-    override fun isCurse(): Boolean = true
-
-    override fun isTreasureOnly(): Boolean = true
-
-    override fun checkCompatibility(other: Enchantment): Boolean =
-        super.checkCompatibility(other) && other != Enchantments.FISHING_LUCK
-}
-
-private class FocusedFishingEnchantment : Enchantment(
-    Rarity.RARE,
-    EnchantmentCategory.FISHING_ROD,
-    arrayOf(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND),
-) {
-    override fun getMinCost(level: Int): Int = 15
-
-    override fun getMaxCost(level: Int): Int = 45
-}
-
-private class FishingPaceEnchantment(private val curse: Boolean) : Enchantment(
-    Rarity.RARE,
-    EnchantmentCategory.FISHING_ROD,
-    arrayOf(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND),
-) {
-    override fun isCurse(): Boolean = curse
-
-    override fun isTreasureOnly(): Boolean = curse
-
-    override fun getMinCost(level: Int): Int = 15
-
-    override fun getMaxCost(level: Int): Int = 45
-
-    override fun checkCompatibility(other: Enchantment): Boolean =
-        super.checkCompatibility(other) && other !is FishingPaceEnchantment
-}
-
-private class FishKingCatcherEnchantment : Enchantment(
-    Rarity.VERY_RARE,
-    EnchantmentCategory.FISHING_ROD,
-    arrayOf(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND),
-) {
-    override fun getMaxLevel(): Int = 3
-
-    override fun isTreasureOnly(): Boolean = true
-
-    override fun isTradeable(): Boolean = false
-
-    override fun isDiscoverable(): Boolean = false
-}
-
-private class FarmlandProtectionEnchantment : Enchantment(
-    Rarity.UNCOMMON,
-    EnchantmentCategory.ARMOR_FEET,
-    arrayOf(EquipmentSlot.FEET),
-) {
-    override fun getMaxLevel(): Int = 1
-
-    override fun getMinCost(level: Int): Int = 5
-
-    override fun getMaxCost(level: Int): Int = getMinCost(level) + 20
 }

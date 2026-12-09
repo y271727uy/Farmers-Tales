@@ -1,7 +1,7 @@
 package com.y271727uy.farmerstales.network
 
 import com.y271727uy.farmerstales.gameplay.curated_crop.client.CuratedCropPhotonPlayback
-import com.y271727uy.farmerstales.gameplay.curated_crop.client.CuratedCropVanillaPlayback
+import com.y271727uy.farmerstales.gameplay.curated_crop.client.CuratedCropAuraPlayback
 import net.minecraft.core.BlockPos
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraftforge.fml.ModList
@@ -24,14 +24,11 @@ class CuratedCropEffectPacket(val pos: BlockPos, val kind: String) {
             val context = ctx.get()
             if (context.direction.receptionSide.isClient) {
                 context.enqueueWork {
-                    if (ModList.get().isLoaded("photon")) {
-                        try {
-                            CuratedCropPhotonPlayback.play(packet.pos, packet.kind)
-                        } catch (failure: Throwable) {
-                            CuratedCropVanillaPlayback.play(packet.pos, packet.kind, failure.toString())
-                        }
+                    val mods = ModList.get()
+                    if (mods.isLoaded("photon") && mods.isLoaded("ldlib")) {
+                        CuratedCropPhotonPlayback.play(packet.pos, packet.kind)
                     } else {
-                        CuratedCropVanillaPlayback.play(packet.pos, packet.kind, "photon 未加载")
+                        CuratedCropAuraPlayback.play(packet.pos, packet.kind)
                     }
                 }
             }

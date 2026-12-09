@@ -20,6 +20,7 @@ public final class FarmersTalesMixinPlugin implements IMixinConfigPlugin {
     private static final String BACKPORT_DESCRIPTOR = "Lcom/y271727uy/farmerstales/backport/Backport;";
     private static final List<OptionalMixin> OPTIONAL_MIXINS = List.of(
             new OptionalMixin("alexmob.", "alexsmobs"),
+            new OptionalMixin("crabbersdelight.", "crabbersdelight"),
             new OptionalMixin("farmandcharm.", "farm_and_charm"),
             new OptionalMixin("ftblibrary.", "ftblibrary"),
             new OptionalMixin("forestry.", "forestry"),
