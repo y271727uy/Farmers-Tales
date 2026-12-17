@@ -24,6 +24,7 @@ public final class FarmersTalesMixinPlugin implements IMixinConfigPlugin {
             new OptionalMixin("farmandcharm.", "farm_and_charm"),
             new OptionalMixin("ftblibrary.", "ftblibrary"),
             new OptionalMixin("forestry.", "forestry"),
+            new OptionalMixin("sereneseasons.", "sereneseasons"),
             new OptionalMixin("stellarview.", "stellarview"),
             new OptionalMixin("untitledduckmod.", "untitledduckmod"),
             new OptionalMixin("xaero.", "xaerominimap")

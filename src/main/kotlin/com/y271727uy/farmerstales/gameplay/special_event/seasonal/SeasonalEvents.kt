@@ -38,15 +38,12 @@ object SeasonalEvents {
 
     @JvmStatic
     fun isActive(level: ServerLevel, event: SeasonalEvent): Boolean =
-        isActive(level, event, 0L)
+        calendarDay(level)?.let { it.day in eventDays(level.seed, it, event) } ?: false
 
     /** Catch multiplier for Crabber's Delight crab traps (see `CrabTrapFishTideMixin`). */
     @JvmStatic
     fun crabTrapMultiplier(level: ServerLevel): Int =
         if (isActive(level, SeasonalEvent.FISH_TIDE)) 2 else 1
-
-    private fun isActive(level: ServerLevel, event: SeasonalEvent, offset: Long): Boolean =
-        calendarDay(level, offset)?.let { date -> eventDay(level, date, event) == date.day } ?: false
 
     private fun calendarDay(level: ServerLevel, offset: Long = 0L): CalendarDay? {
         if (level.dimension() != Level.OVERWORLD) return null
@@ -59,9 +56,11 @@ object SeasonalEvents {
         daysInSeason = daysInMonth * MONTHS_PER_SEASON,
     )
 
-    private fun eventDay(level: ServerLevel, date: CalendarDay, event: SeasonalEvent): Int {
-        val seed = level.seed xor (event.salt * (date.season + 1L))
-        return 1 + Random(seed).nextInt(date.daysInSeason)
+    private fun eventDays(worldSeed: Long, date: CalendarDay, event: SeasonalEvent): IntRange {
+        val random = Random(worldSeed xor (event.salt * (date.season + 1L)))
+        val duration = if (event == SeasonalEvent.WARM_CURRENT) 1 + random.nextInt(3) else 1
+        val start = 1 + random.nextInt(date.daysInSeason - duration + 1)
+        return start until start + duration
     }
 
     @JvmStatic
@@ -75,10 +74,10 @@ object SeasonalEvents {
         if (lastAnnouncementDate.put(level, today) == today) return
         val tomorrow = calendarDay(level, date.dayDuration.toLong()) ?: return
         for (seasonalEvent in SeasonalEvent.entries) {
-            if (eventDay(level, today, seasonalEvent) == today.day) {
+            if (today.day in eventDays(level.seed, today, seasonalEvent)) {
                 level.announce(Component.translatable("$KEY.today", seasonalEvent.displayName()))
             }
-            if (eventDay(level, tomorrow, seasonalEvent) == tomorrow.day) {
+            if (tomorrow.day == eventDays(level.seed, tomorrow, seasonalEvent).first) {
                 level.announce(Component.translatable("$KEY.tomorrow", seasonalEvent.displayName()))
             }
         }
@@ -98,12 +97,14 @@ object SeasonalEvents {
                 }
                 val season = SeasonWindow.entries[today.season].displayName()
                 source.sendSuccess({ Component.translatable("$KEY.header", season, today.day, today.daysInSeason) }, false)
-                SeasonalEvent.entries.map { it to eventDay(level, today, it) }.sortedBy { it.second }.forEach { (entry, day) ->
+                val schedule = SeasonalEvent.entries.map { it to eventDays(level.seed, today, it) }
+                for ((entry, days) in schedule.sortedBy { it.second.first }) {
                     val status = when {
-                        day == today.day -> "active"
-                        day < today.day -> "passed"
+                        today.day in days -> "active"
+                        days.last < today.day -> "passed"
                         else -> "upcoming"
                     }
+                    val day = if (days.first == days.last) days.first.toString() else "${days.first}–${days.last}"
                     source.sendSuccess({ Component.translatable("$KEY.$status", day, entry.displayName()) }, false)
                 }
                 1

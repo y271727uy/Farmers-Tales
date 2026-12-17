@@ -21,7 +21,6 @@ object ModLangs {
         provider.add("commands.${FTMod.MODID}.seasonal_events.today", "Today's event · %s")
         provider.add("commands.${FTMod.MODID}.seasonal_events.tomorrow", "Tomorrow's event · %s")
         provider.add("commands.${FTMod.MODID}.seasonal_events.unavailable", "The seasonal calendar is unavailable.")
-        provider.add("message.${FTMod.MODID}.fruit_out_of_season", "This fruit is out of season. A warm current makes it available to pick.")
         provider.add("curios.identifier.pocket_watch", "Pocket Watch")
         provider.add("curios.identifier.moon_phase_dial", "Moon Phase Dial")
         provider.add("tooltip.${FTMod.MODID}.gene_crop.temperature_preference", "Preferred climate: Normal; T genes extend temperature tolerance")

@@ -1,6 +1,9 @@
 package com.y271727uy.farmerstales.gameplay.tree.event.EnvironmentVariables
 
 import com.y271727uy.farmerstales.integration.IntegrationManager
+import com.y271727uy.farmerstales.gameplay.special_event.seasonal.SeasonalEvent
+import com.y271727uy.farmerstales.gameplay.special_event.seasonal.SeasonalEvents
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceLocation
@@ -35,6 +38,7 @@ object SeasonVariables {
 		if (!IntegrationManager.isSereneSeasonsLoaded()) {
 			return true
 		}
+		if (level is ServerLevel && SeasonalEvents.isActive(level, SeasonalEvent.WARM_CURRENT)) return true
 		if (pos == null) {
 			val seasonId = currentSeasonId(level, null) ?: return false
 			return seasonId in TREE_GROWTH_SEASONS

@@ -35,6 +35,7 @@
     "alexmob.AlexsMobsFlyDungAttractionMixin",
     "alexmob.AlexsMobsCrowMixin",
     "alexmob.AlexsMobsCrowCropDamageMixin",
+    "sereneseasons.WarmCurrentMixin",
     "crabbersdelight.CrabTrapFishTideMixin",
     "farmandcharm.FeedingTroughBlockEntityMixin",
     "farmandcharm.ApproachFeedingTroughGoalMixin",

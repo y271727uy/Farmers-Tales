@@ -24,6 +24,16 @@ base {
 }
 
 repositories {
+    maven {
+        url = uri("https://server.cjsah.net:1002/maven/releases")
+        mavenContent { releasesOnly() }
+        content { includeModule("com.y271727uy", "computatio") }
+    }
+    maven {
+        url = uri("https://server.cjsah.net:1002/maven/snapshots")
+        mavenContent { snapshotsOnly() }
+        content { includeModule("com.y271727uy", "computatio") }
+    }
     // Long-lived development mods are resolved from lib before any remote repository.
     flatDir {
         dirs("lib")
@@ -203,10 +213,11 @@ val extractXaeroLibApi = tasks.register<Sync>("extractXaeroLibApi") {
 dependencies {
     jarJar(modApi(libs.registrate.get())!!)
 
-    // computatio: plain Java 17 library (not a mod). Compiled against, embedded
-    // into META-INF/jarjar of the built mod, and put on the dev-run module path.
-    jarJar(implementation("local:computatio:0.1.0")!!)
-    add("additionalRuntimeClasspath", "local:computatio:0.1.0")
+    // Forge userdev needs plain libraries on its legacy classpath.
+    val computatio = "com.y271727uy:computatio:0.1.5"
+    jarJar(implementation(computatio)!!)
+    add("additionalRuntimeClasspath", computatio) { isTransitive = false }
+
     modImplementation("thedarkcolour:kotlinforforge:4.12.0")
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     compileOnly("io.github.llamalad7:mixinextras-common:0.5.0")

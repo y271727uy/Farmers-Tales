@@ -9,7 +9,6 @@
   "commands.farmerstales.seasonal_events.today": "今日事件 · %s",
   "commands.farmerstales.seasonal_events.tomorrow": "明日预告 · %s",
   "commands.farmerstales.seasonal_events.unavailable": "当前无法读取季节日历。",
-  "message.farmerstales.fruit_out_of_season": "这个果实现在不在采摘季。暖流期间可以采摘。",
   "item.farmerstales.pocket_watch": "怀表",
   "curios.identifier.pocket_watch": "怀表",
   "item.farmerstales.moon_phase_dial": "月相仪",

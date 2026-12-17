@@ -9,7 +9,6 @@
   "commands.farmerstales.seasonal_events.today": "Today's event · %s",
   "commands.farmerstales.seasonal_events.tomorrow": "Tomorrow's event · %s",
   "commands.farmerstales.seasonal_events.unavailable": "The seasonal calendar is unavailable.",
-  "message.farmerstales.fruit_out_of_season": "This fruit is out of season. A warm current makes it available to pick.",
   "effect.farmerstales.clear_fire": "Clear Fire",
   "item.minecraft.potion.effect.farmerstales.clear_fire": "Potion of Clear Fire",
   "item.minecraft.splash_potion.effect.farmerstales.clear_fire": "Splash Potion of Clear Fire",

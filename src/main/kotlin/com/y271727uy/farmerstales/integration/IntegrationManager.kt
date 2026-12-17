@@ -72,9 +72,6 @@ object IntegrationManager {
     fun rainSeasonBoosts(level: Level): Pair<Boolean, Boolean> =
         if (isSereneSeasonsLoaded()) SereneSeasonsIntegration.rainSeasonBoosts(level) else false to false
 
-    fun isFruitInSeason(level: Level, pos: BlockPos, state: BlockState): Boolean =
-        !isSereneSeasonsLoaded() || SereneSeasonsIntegration.isFruitInSeason(level, pos, state)
-
     /** Whether Overweight Farming has a giant form for [crop]; always false without the mod. */
     fun supportsGiantCrop(level: ServerLevel, crop: Block): Boolean =
         ModList.get().isLoaded(OVERWEIGHT_FARMING) && OverweightFarmingIntegration.supports(level, crop)
