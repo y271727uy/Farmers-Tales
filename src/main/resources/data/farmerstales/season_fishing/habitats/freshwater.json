@@ -1,0 +1,5 @@
+{
+  "items": ["minecraft:salmon"],
+  "dimensions": ["minecraft:overworld"],
+  "habitats": ["river", "inland"]
+}

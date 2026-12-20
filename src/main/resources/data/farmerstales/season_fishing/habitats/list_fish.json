@@ -1,0 +1,5 @@
+{
+  "items": ["#farmerstales:season_fishing/list_fish"],
+  "dimensions": ["minecraft:overworld"],
+  "habitats": ["ocean", "river", "inland"]
+}

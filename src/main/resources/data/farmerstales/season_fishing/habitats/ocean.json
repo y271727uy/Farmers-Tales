@@ -1,0 +1,5 @@
+{
+  "items": ["minecraft:cod", "minecraft:pufferfish", "minecraft:tropical_fish"],
+  "dimensions": ["minecraft:overworld"],
+  "habitats": ["ocean"]
+}

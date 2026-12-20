@@ -5,6 +5,7 @@ import com.y271727uy.farmerstales.gameplay.advancements.FarmersTalesAdvancements
 import com.y271727uy.farmerstales.gameplay.fish_group.entity.AbstractFishPoolEntity
 import com.y271727uy.farmerstales.gameplay.fish_group.pool.FishPoolLootManager
 import com.y271727uy.farmerstales.gameplay.fish_group.spawn.FloatingPoolsSpawnerHelper
+import com.y271727uy.farmerstales.gameplay.season_fishing.FishingHabitats
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
 import net.minecraftforge.event.AddReloadListenerEvent
@@ -64,6 +65,7 @@ object FishGroupEvents {
     @SubscribeEvent
     fun onAddReloadListener(event: AddReloadListenerEvent) {
         event.addListener(FishPoolLootManager)
+        event.addListener(FishingHabitats)
         FTMod.LOGGER.info("Registered fish pool loot reload listener")
     }
 

@@ -3,7 +3,6 @@ package com.y271727uy.farmerstales.mixin.minecraft;
 import com.y271727uy.farmerstales.all.ModEnchantments;
 import com.y271727uy.farmerstales.gameplay.fish_group.FishingHookEnchantments;
 import com.y271727uy.farmerstales.gameplay.season_fishing.FocusedFishing;
-import com.y271727uy.farmerstales.gameplay.season_fishing.SeasonFishingLoot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Collection;
-import java.util.List;
 
 @Mixin(FishingHook.class)
 abstract class FishingHookMixin implements FishingHookEnchantments {
@@ -32,7 +30,6 @@ abstract class FishingHookMixin implements FishingHookEnchantments {
     @Unique private boolean farmerstales$saltyBait;
     @Unique private int farmerstales$curseOfTheSeaLevel;
     @Unique private boolean farmerstales$focusedFishing;
-    @Unique private FocusedFishing.PreviousCatch farmerstales$previousCatch;
 
     @Override
     public void farmerstales$setCastingRod(ItemStack rod) {
@@ -47,7 +44,7 @@ abstract class FishingHookMixin implements FishingHookEnchantments {
         farmerstales$focusedFishing =
                 EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.FOCUSED_FISHING.get(), rod) > 0;
         if (getPlayerOwner() instanceof ServerPlayer player) {
-            farmerstales$previousCatch = FocusedFishing.takePreviousCatch(player);
+            FocusedFishing.begin(player, (FishingHook) (Object) this, farmerstales$focusedFishing);
         }
     }
 
@@ -75,14 +72,9 @@ abstract class FishingHookMixin implements FishingHookEnchantments {
             target = "Lnet/minecraft/advancements/critereon/FishingRodHookedTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/projectile/FishingHook;Ljava/util/Collection;)V",
             ordinal = 1
     ), index = 3)
-    private Collection<ItemStack> farmerstales$resolveCatch(ServerPlayer player, ItemStack rod, FishingHook hook,
+    private Collection<ItemStack> farmerstales$rememberCatch(ServerPlayer player, ItemStack rod, FishingHook hook,
                                                              Collection<ItemStack> caught) {
-        if (caught instanceof List<ItemStack> drops) {
-            SeasonFishingLoot.apply(player, rod, hook, drops);
-            if (farmerstales$focusedFishing) {
-                FocusedFishing.apply(player, hook, drops, farmerstales$previousCatch);
-            }
-        }
+        if (farmerstales$focusedFishing) FocusedFishing.remember(player, hook, caught);
         return caught;
     }
 

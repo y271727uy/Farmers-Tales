@@ -283,6 +283,7 @@ extensions.configure<LegacyForgeExtension> {
 }
 
 tasks.jar {
+    from("COPYING", "COPYING.LESSER", "Additional Attributio.txt")
     manifest.attributes("MixinConfigs" to "farmerstales.mixin.json")
 }
 

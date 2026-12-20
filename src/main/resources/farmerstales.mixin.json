@@ -8,6 +8,10 @@
   "mixins": [
     "minecraft.FishingRodItemMixin",
     "minecraft.FishingHookMixin",
+    "minecraft.FishingLootItemAccessor",
+    "minecraft.FishingItemEntryMixin",
+    "minecraft.FishingTagEntryMixin",
+    "minecraft.FishingLootPoolMixin",
     "minecraft.FishingTreasureLootMixin",
     "minecraft.ChickenVariantEggMixin",
     "minecraft.ThrownVariantEggMixin",

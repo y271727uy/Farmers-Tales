@@ -1,6 +1,26 @@
 {
   "replace": false,
   "values": [
-    "minecraft:cod"
+    "minecraft:cod",
+    {"id": "list:blue_lobster", "required": false},
+    {"id": "list:cambaroides_dauricus", "required": false},
+    {"id": "list:chum_salmon", "required": false},
+    {"id": "list:deep-sea_stag_shrimp", "required": false},
+    {"id": "list:deep_sea_salmon", "required": false},
+    {"id": "list:emperor_crab", "required": false},
+    {"id": "list:euastacus_armatus", "required": false},
+    {"id": "list:horseface_fish", "required": false},
+    {"id": "list:horsehead_fish", "required": false},
+    {"id": "list:icethorn_fish", "required": false},
+    {"id": "list:lingcod", "required": false},
+    {"id": "list:midnight_carp", "required": false},
+    {"id": "list:midnight_squid", "required": false},
+    {"id": "list:purple_sea_cucumber", "required": false},
+    {"id": "list:sole_fish", "required": false},
+    {"id": "list:turbot", "required": false},
+    {"id": "aquaculture:atlantic_cod", "required": false},
+    {"id": "aquaculture:atlantic_halibut", "required": false},
+    {"id": "aquaculture:blackfish", "required": false},
+    {"id": "collectorsreap:urchin", "required": false}
   ]
 }
